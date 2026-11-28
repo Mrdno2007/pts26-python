@@ -28,7 +28,7 @@ class PlayerResources:
 
         to_return: RequestError | None = self._power_plant_manager.remove_power_plant(ppn, {})
 
-        if to_return is RequestError:
+        if to_return is not None:
             self._resources = resources_backup
 
         return to_return
@@ -42,6 +42,8 @@ class PlayerResources:
         for k, v in resources.items():
             self._resources[k]+=v
 
+        return None
+
     def use_power_plant(self, ppns: list[PowerPlantNumber], resources_to_burn: dict[Resource, int]) -> int | RequestError:
         resources_backup: dict[Resource, int] = self._resources.copy()
 
@@ -54,7 +56,7 @@ class PlayerResources:
             self._resources[k] -= v
 
         to_return: int | RequestError = self._power_plant_manager.use_power_plant(ppns, resources_to_burn)
-        if to_return is RequestError:
+        if to_return is not None:
             self._resources = resources_backup
 
         return to_return
