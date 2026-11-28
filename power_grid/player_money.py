@@ -15,7 +15,7 @@ class PlayerMoney:
         return self._currentMoney >= amount
 
     def receive_money(self, number_of_towns: int) -> None:
-        assert 0 < number_of_towns <= 20
+        assert 0 <= number_of_towns <= 20
         self._currentMoney += self.PAYMENT_SUMMARY_CARD[number_of_towns]
 
     def spend_money(self, amount: int) -> None:
