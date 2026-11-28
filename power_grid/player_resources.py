@@ -1,19 +1,60 @@
+from __future__ import annotations
 from power_grid.simple_types import Resource, PowerPlantNumber, RequestError
+from power_grid.interfaces import InterfacePlayerPowerPlantsPlayerResources
 
 class PlayerResources:
-    _resources: list[Resource] = []
+    _resources: dict[Resource, int]
+    _power_plant_manager: InterfacePlayerPowerPlantsPlayerResources
 
     def __init__(self) -> None: # for unknown reasons that's the only constructor, which mypy flags for not having type annotation
-        pass
+        self._resources: dict[Resource, int] = {
+            Resource.COAL: 0,
+            Resource.OIL: 0,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0,
+        }
+        self._power_plant_manager = InterfacePlayerPowerPlantsPlayerResources()
 
-    def remove_power_plant(self, ppn: PowerPlantNumber, removed_resources: list[Resource]) -> None | RequestError:
-        pass
+    def remove_power_plant(self, ppn: PowerPlantNumber, removed_resources: dict[Resource, int]) -> None | RequestError:
+        resources_backup: dict[Resource, int] = self._resources.copy()
+
+        k: Resource
+        v: int
+        for k, v in removed_resources.items():
+            if self._resources[k]-v < 0:
+                self._resources = resources_backup
+                return RequestError("Amount of removed elements is more than player has")
+            self._resources[k]-=v
+
+        to_return: RequestError | None = self._power_plant_manager.remove_power_plant(ppn, {})
+
+        if to_return is RequestError:
+            self._resources = resources_backup
+
+        return to_return
 
     def number_of_connectable_cities(self) -> int:
-        return 0
+        return self._power_plant_manager.number_of_connectable_cities(self._resources)
 
-    def buy_resources(self, resources: list[Resource]) -> None | RequestError:
-        pass
+    def buy_resources(self, resources: dict[Resource, int]) -> None | RequestError:
+        k: Resource
+        v: int
+        for k, v in resources.items():
+            self._resources[k]+=v
 
-    def use_power_plant(self, ppns: list[PowerPlantNumber], resources_to_burn: list[Resource]) -> int | RequestError:
-        return 0
+    def use_power_plant(self, ppns: list[PowerPlantNumber], resources_to_burn: dict[Resource, int]) -> int | RequestError:
+        resources_backup: dict[Resource, int] = self._resources.copy()
+
+        k: Resource
+        v: int
+        for k, v in resources_to_burn.items():
+            if self._resources[k] - v < 0:
+                self._resources = resources_backup
+                return RequestError("Amount of burned elements is more than player has")
+            self._resources[k] -= v
+
+        to_return: int | RequestError = self._power_plant_manager.use_power_plant(ppns, resources_to_burn)
+        if to_return is RequestError:
+            self._resources = resources_backup
+
+        return to_return
