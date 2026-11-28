@@ -1,3 +1,11 @@
-# Power Grid
+# Power Grid Project 2026
+## Members of the team:
 
-This is the Python version of the semestral project from Principles of Software Design (1) course on FMFI UK, 2026/27. 
+---
+
+yk235 - Yaroslav Korol<br>
+detro5ls - Yurii Nester<br>
+paul-program - Pavlo Safronov<br>
+detro1dqwe - Bohdan Tkachenko<br>
+Mrdno2007 - Serafym Tymoshchuk<br>
+
