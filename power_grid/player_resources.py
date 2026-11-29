@@ -6,14 +6,14 @@ class PlayerResources:
     _resources: dict[Resource, int]
     _power_plant_manager: InterfacePlayerPowerPlantsPlayerResources
 
-    def __init__(self) -> None: # for unknown reasons that's the only constructor, which mypy flags for not having type annotation
+    def __init__(self, power_plant_manager: InterfacePlayerPowerPlantsPlayerResources) -> None: # for unknown reasons that's the only constructor, which mypy flags for not having type annotation
         self._resources: dict[Resource, int] = {
             Resource.COAL: 0,
             Resource.OIL: 0,
             Resource.GARBAGE: 0,
             Resource.URANIUM: 0,
         }
-        self._power_plant_manager = InterfacePlayerPowerPlantsPlayerResources()
+        self._power_plant_manager = power_plant_manager
 
     def remove_power_plant(self, ppn: PowerPlantNumber, removed_resources: dict[Resource, int]) -> None | RequestError:
         resources_backup: dict[Resource, int] = self._resources.copy()
@@ -37,10 +37,16 @@ class PlayerResources:
         return self._power_plant_manager.number_of_connectable_cities(self._resources)
 
     def buy_resources(self, resources: dict[Resource, int]) -> None | RequestError:
+        resources_backup: dict[Resource, int] = self._resources.copy()
+
         k: Resource
         v: int
         for k, v in resources.items():
             self._resources[k]+=v
+
+        if not self._power_plant_manager.can_store_resources(self._resources):
+            self._resources = resources_backup
+            return RequestError("Capacity is exceeded")
 
         return None
 
@@ -56,7 +62,7 @@ class PlayerResources:
             self._resources[k] -= v
 
         to_return: int | RequestError = self._power_plant_manager.use_power_plant(ppns, resources_to_burn)
-        if to_return is not None:
+        if isinstance(to_return, RequestError):
             self._resources = resources_backup
 
         return to_return

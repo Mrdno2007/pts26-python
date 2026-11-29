@@ -17,7 +17,6 @@ class InterfaceResourcePoolResourceMarket:
         assert False
 
 
-# noinspection PyUnusedLocal
 class InterfacePlayerPowerPlantsPlayerResources:
     def remove_power_plant(self, ppn: PowerPlantNumber, new_resources: dict[Resource, int]) -> None | RequestError:
         assert False
@@ -26,4 +25,7 @@ class InterfacePlayerPowerPlantsPlayerResources:
         assert False
 
     def use_power_plant(self, ppns: list[PowerPlantNumber], resources_to_burn: dict[Resource, int]) -> int | RequestError:
+        assert False
+
+    def can_store_resources(self, resources: dict[Resource, int]) -> bool:
         assert False
