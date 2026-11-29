@@ -1,7 +1,10 @@
 import unittest
 
 from power_grid.simple_types import Resource, PowerPlant, PowerPlantNumber
-from power_grid.player_power_plants import StoreResources
+from power_grid.store_resources import StoreResources
+
+
+
 
 class TestStoreResources(unittest.TestCase):
 
