@@ -1,6 +1,6 @@
 # pylint: disable=unused-argument, duplicate-code
 from typing import Sequence
-from power_grid.simple_types import Resource
+from power_grid.simple_types import Resource, PowerPlantNumber, RequestError
 
 
 class InterfaceResourcePoolResourceMarket:
@@ -14,4 +14,18 @@ class InterfaceResourcePoolResourceMarket:
         assert False
 
     def to_string(self) -> str:
+        assert False
+
+
+class InterfacePlayerPowerPlantsPlayerResources:
+    def remove_power_plant(self, ppn: PowerPlantNumber, new_resources: dict[Resource, int]) -> None | RequestError:
+        assert False
+
+    def number_of_connectable_cities(self, resources: dict[Resource, int]) -> int:
+        assert False
+
+    def use_power_plant(self, ppns: list[PowerPlantNumber], resources_to_burn: dict[Resource, int]) -> int | RequestError:
+        assert False
+
+    def can_store_resources(self, resources: dict[Resource, int]) -> bool:
         assert False
