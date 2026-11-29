@@ -18,11 +18,17 @@ class PlayerPowerPlantsFake(InterfacePlayerPowerPlantsPlayerResources):
         self._power_plants = power_plants
 
     def remove_power_plant(self, ppn: PowerPlantNumber, new_resources: dict[Resource, int]) -> None | RequestError:
+        power_plants_backup: list[PowerPlantNumber] = self._power_plants.copy()
         if ppn in self._power_plants:
             self._power_plants.remove(ppn)
-            return None
         else:
             return RequestError("Power plant with this number doesnt exist")
+
+        if not self.can_store_resources(new_resources):
+            self._power_plants = power_plants_backup
+            return RequestError("Can't store resources after removal")
+
+        return None
 
     def number_of_connectable_cities(self, resources: dict[Resource, int]) -> int:
         # in testing will only check if just one power plant can burn the resources
@@ -78,8 +84,13 @@ class PlayerPowerPlantsFake(InterfacePlayerPowerPlantsPlayerResources):
                 storable_resources[to_process[0]] += 2*to_process[1]
             else:
                 return False
-        
-        return storable_resources == resources
+
+        k: Resource
+        v: int
+        for k, v in resources.items():
+            if storable_resources[k] < v:
+                return False
+        return True
 
 
 if __name__ == "__main__":
@@ -87,17 +98,52 @@ if __name__ == "__main__":
 
 
 class TestPlayerResources(unittest.TestCase):
-    def SetUp(self):
-        self.player_resources: PlayerResources = PlayerResources(PlayerPowerPlantsFake([PowerPlantNumber(2), PowerPlantNumber(3), PowerPlantNumber(5)]))
+    player_resources: PlayerResources
 
-    def test_remove_power_plant(self):
+    def setUp(self) -> None:
+        self.plant_manager = PlayerPowerPlantsFake([PowerPlantNumber(2), PowerPlantNumber(3), PowerPlantNumber(5)])
+        self.player_resources = PlayerResources(
+            self.plant_manager,
+            {
+                Resource.COAL: 0,
+                Resource.OIL: 5,
+                Resource.GARBAGE: 1,
+                Resource.URANIUM: 0
+            }
+        )
+
+    def test_remove_power_plant(self) -> None:
+        self.assertIsInstance(self.player_resources.remove_power_plant(PowerPlantNumber(1), {
+            Resource.COAL: 0,
+            Resource.OIL: 0,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0
+        }), RequestError)
+        self.assertIsInstance(self.player_resources.remove_power_plant(PowerPlantNumber(5), {
+            Resource.COAL: 0,
+            Resource.OIL: 2,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0
+        }), RequestError)
+        self.assertEqual(self.player_resources.remove_power_plant(PowerPlantNumber(2), {
+            Resource.COAL: 0,
+            Resource.OIL: 2,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0
+        }), None)
+        self.assertIsInstance(self.player_resources.remove_power_plant(PowerPlantNumber(6), {
+            Resource.COAL: 0,
+            Resource.OIL: 0,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0
+        }), RequestError)
+
+
+    def test_number_of_connectable_cities(self) -> None:
         pass
 
-    def test_number_of_connectable_cities(self):
+    def test_buy_resources(self) -> None:
         pass
 
-    def test_buy_resources(self):
-        pass
-
-    def test_use_power_plant(self):
+    def test_use_power_plant(self) -> None:
         pass
