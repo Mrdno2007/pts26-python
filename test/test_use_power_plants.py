@@ -7,8 +7,7 @@ from power_grid.simple_types import (
     RequestError
 )
 
-from power_grid.player_power_plants import UsePowerPlants
-
+from power_grid.use_power_plants import UsePowerPlants
 
 class TestUsePowerPlants(unittest.TestCase):
 
