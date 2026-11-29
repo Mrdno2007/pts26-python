@@ -18,11 +18,14 @@ class PlayerPowerPlantsFake(InterfacePlayerPowerPlantsPlayerResources):
         self._power_plants = power_plants
 
     def remove_power_plant(self, ppn: PowerPlantNumber, new_resources: dict[Resource, int]) -> None | RequestError:
+        if ppn.number not in self._power_plant_stats:
+            return RequestError("Power plant with this number does not exist")
+
         power_plants_backup: list[PowerPlantNumber] = self._power_plants.copy()
         if ppn in self._power_plants:
             self._power_plants.remove(ppn)
         else:
-            return RequestError("Power plant with this number doesnt exist")
+            return RequestError("Can't use power plant player doesn't have")
 
         if not self.can_store_resources(new_resources):
             self._power_plants = power_plants_backup
@@ -62,6 +65,7 @@ class PlayerPowerPlantsFake(InterfacePlayerPowerPlantsPlayerResources):
                 to_return+=to_process[2]
                 resources_that_should_burn[to_process[0]]+=to_process[1]
             else:
+                # technically unreachable
                 return RequestError("Power plant with this number does not exist")
 
         if resources_that_should_burn != resources_to_burn:
@@ -113,37 +117,95 @@ class TestPlayerResources(unittest.TestCase):
         )
 
     def test_remove_power_plant(self) -> None:
-        self.assertIsInstance(self.player_resources.remove_power_plant(PowerPlantNumber(1), {
+        self.assertEqual(self.player_resources.remove_power_plant(PowerPlantNumber(1), {
             Resource.COAL: 0,
             Resource.OIL: 0,
             Resource.GARBAGE: 0,
             Resource.URANIUM: 0
-        }), RequestError)
-        self.assertIsInstance(self.player_resources.remove_power_plant(PowerPlantNumber(5), {
-            Resource.COAL: 0,
-            Resource.OIL: 2,
-            Resource.GARBAGE: 0,
-            Resource.URANIUM: 0
-        }), RequestError)
+        }), RequestError("Can't use power plant player doesn't have"))
+
         self.assertEqual(self.player_resources.remove_power_plant(PowerPlantNumber(2), {
             Resource.COAL: 0,
             Resource.OIL: 2,
             Resource.GARBAGE: 0,
             Resource.URANIUM: 0
         }), None)
-        self.assertIsInstance(self.player_resources.remove_power_plant(PowerPlantNumber(6), {
+
+        self.assertEqual(self.player_resources.remove_power_plant(PowerPlantNumber(3), {
             Resource.COAL: 0,
             Resource.OIL: 0,
             Resource.GARBAGE: 0,
             Resource.URANIUM: 0
-        }), RequestError)
+        }), RequestError("Can't store resources after removal"))
+
+        self.assertEqual(self.player_resources.remove_power_plant(PowerPlantNumber(5), {
+            Resource.COAL: 0,
+            Resource.OIL: 2,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0
+        }), RequestError("Can't store resources after removal"))
+
+        self.assertEqual(self.player_resources.remove_power_plant(PowerPlantNumber(6), {
+            Resource.COAL: 0,
+            Resource.OIL: 0,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0
+        }), RequestError("Power plant with this number does not exist"))
+
+        self.assertEqual(self.player_resources.remove_power_plant(PowerPlantNumber(2), {
+            Resource.COAL: 1,
+            Resource.OIL: 0,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0
+        }), RequestError("Amount of removed elements is more than player has"))
 
 
     def test_number_of_connectable_cities(self) -> None:
-        pass
+        # all it does is reroute the call, so no extensive testing needed
+        self.assertEqual(self.player_resources.number_of_connectable_cities(), 2)
+
 
     def test_buy_resources(self) -> None:
-        pass
+        self.assertEqual(self.player_resources.buy_resources({
+            Resource.COAL: 1,
+            Resource.OIL: 0,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0
+        }), RequestError("Capacity is exceeded"))
+
+        self.assertEqual(self.player_resources.buy_resources({
+            Resource.COAL: 0,
+            Resource.OIL: 1,
+            Resource.GARBAGE: 1,
+            Resource.URANIUM: 0
+        }), None)
+
 
     def test_use_power_plant(self) -> None:
-        pass
+        self.assertEqual(self.player_resources.use_power_plant([PowerPlantNumber(2)], {
+            Resource.COAL: 1,
+            Resource.OIL: 0,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0
+        }), RequestError("Amount of burned elements is more than player has"))
+
+        self.assertEqual(self.player_resources.use_power_plant([PowerPlantNumber(1)], {
+            Resource.COAL: 0,
+            Resource.OIL: 0,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0
+        }), RequestError("Can't use power plant player doesn't have"))
+
+        self.assertEqual(self.player_resources.use_power_plant([PowerPlantNumber(2), PowerPlantNumber(3)], {
+            Resource.COAL: 0,
+            Resource.OIL: 5,
+            Resource.GARBAGE: 1,
+            Resource.URANIUM: 0
+        }), RequestError("Resources planned to burn don't correspond to resources that have to be burned"))
+
+        self.assertEqual(self.player_resources.use_power_plant([PowerPlantNumber(2), PowerPlantNumber(3)], {
+            Resource.COAL: 0,
+            Resource.OIL: 1,
+            Resource.GARBAGE: 1,
+            Resource.URANIUM: 0
+        }), 5)
