@@ -13,21 +13,21 @@ from power_grid.player_power_plants import UsePowerPlants
 class TestUsePowerPlants(unittest.TestCase):
 
     def setUp(self) -> None:
-        self.coal_plant = PowerPlant(
+        self.coal_plant: PowerPlant = PowerPlant(
             PowerPlantNumber(5),
             [Resource.COAL],
             2,
             3
         )
 
-        self.hybrid_plant = PowerPlant(
+        self.hybrid_plant: PowerPlant = PowerPlant(
             PowerPlantNumber(10),
             [Resource.COAL, Resource.OIL],
             2,
             4
         )
 
-        self.ecological_plant = PowerPlant(
+        self.ecological_plant: PowerPlant = PowerPlant(
             PowerPlantNumber(13),
             [],
             0,
@@ -35,7 +35,7 @@ class TestUsePowerPlants(unittest.TestCase):
         )
 
     def test_enough_resources(self) -> None:
-        result = UsePowerPlants.number_of_suppliable_towns(
+        result: int | RequestError = UsePowerPlants.number_of_suppliable_towns(
             [Resource.COAL] * 2,
             [self.coal_plant]
         )
@@ -43,7 +43,7 @@ class TestUsePowerPlants(unittest.TestCase):
         self.assertEqual(result, 3)
 
     def test_not_enough_resources(self) -> None:
-        result = UsePowerPlants.number_of_suppliable_towns(
+        result: int | RequestError = UsePowerPlants.number_of_suppliable_towns(
             [Resource.COAL],
             [self.coal_plant]
         )
@@ -51,9 +51,9 @@ class TestUsePowerPlants(unittest.TestCase):
         self.assertIsInstance(result, RequestError)
 
     def test_hybrid_plants(self) -> None:
-        resources = [Resource.COAL] * 2 + [Resource.OIL] * 2
+        resources: list[Resource] = [Resource.COAL] * 2 + [Resource.OIL] * 2
 
-        result = UsePowerPlants.number_of_suppliable_towns(
+        result: int | RequestError = UsePowerPlants.number_of_suppliable_towns(
             resources,
             [self.hybrid_plant, self.coal_plant]
         )
@@ -61,7 +61,7 @@ class TestUsePowerPlants(unittest.TestCase):
         self.assertEqual(result, 7)
 
     def test_ecological_plant(self) -> None:
-        result = UsePowerPlants.number_of_suppliable_towns(
+        result: int | RequestError = UsePowerPlants.number_of_suppliable_towns(
             [],
             [self.ecological_plant]
         )
@@ -69,7 +69,7 @@ class TestUsePowerPlants(unittest.TestCase):
         self.assertEqual(result, 1)
 
     def test_empty(self) -> None:
-        result = UsePowerPlants.number_of_suppliable_towns(
+        result: int | RequestError = UsePowerPlants.number_of_suppliable_towns(
             [],
             []
         )

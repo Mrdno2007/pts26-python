@@ -6,14 +6,14 @@ from power_grid.player_power_plants import StoreResources
 class TestStoreResources(unittest.TestCase):
 
     def setUp(self) -> None:
-        self.coal_plant = PowerPlant(
+        self.coal_plant: PowerPlant = PowerPlant(
             PowerPlantNumber(5),
             [Resource.COAL],
             2,
             3
         )
 
-        self.hybrid_plant = PowerPlant(
+        self.hybrid_plant: PowerPlant = PowerPlant(
             PowerPlantNumber(10),
             [Resource.COAL, Resource.OIL],
             2,
@@ -45,7 +45,7 @@ class TestStoreResources(unittest.TestCase):
         )
 
     def test_hybrid_plants(self) -> None:
-        resources = [Resource.COAL] * 4 + [Resource.OIL] * 4
+        resources: list[Resource] = [Resource.COAL] * 4 + [Resource.OIL] * 4
 
         self.assertTrue(
             StoreResources.can_store_resources(
