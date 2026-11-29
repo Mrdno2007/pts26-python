@@ -25,7 +25,7 @@ class PlayerPowerPlantsFake(InterfacePlayerPowerPlantsPlayerResources):
         if ppn in self._power_plants:
             self._power_plants.remove(ppn)
         else:
-            return RequestError("Can't use power plant player doesn't have")
+            return RequestError("Can't remove power plant player doesn't have")
 
         if not self.can_store_resources(new_resources):
             self._power_plants = power_plants_backup
@@ -122,7 +122,7 @@ class TestPlayerResources(unittest.TestCase):
             Resource.OIL: 0,
             Resource.GARBAGE: 0,
             Resource.URANIUM: 0
-        }), RequestError("Can't use power plant player doesn't have"))
+        }), RequestError("Can't remove power plant player doesn't have"))
 
         self.assertEqual(self.player_resources.remove_power_plant(PowerPlantNumber(2), {
             Resource.COAL: 0,
